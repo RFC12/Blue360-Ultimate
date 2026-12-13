@@ -1,6 +1,6 @@
 # HANDOFF — estado del proyecto
 
-_Última actualización: 13 dic 2026 (sesión de creación del fork)._
+_Última actualización: 13 dic 2026 (sesión del port a xsdk)._
 
 ## Estado actual
 - **Rama `main`:** Blue360 v3.4.0 de sebastian09781, con el historial completo, más el trabajo de Blue360 Ultimate:
@@ -11,6 +11,15 @@ _Última actualización: 13 dic 2026 (sesión de creación del fork)._
   - catálogo `devices/`, base de conocimiento `research/`, auditoría `docs/AUDITORIA.md`;
   - CI de GitHub Actions y documentación.
 - **Rama `fix/h1-envio-diferido`:** corrección candidata para H1 con mando activo (`docs/AUDITORIA.md` §3.1). **Sin probar en hardware.**
+
+## Compilar sin el XDK: port a xsdk (nuevo)
+El XDK de Microsoft no se puede conseguir legalmente, así que el camino es **xsdk** (libre, MIT). Ver `xsdk/README.md`.
+- **PC de RFC12:** WSL 2 + Debian 13 instalados; repo en `/root/Blue360-Ultimate` dentro de WSL; toolchain de xsdk en `/root/xsdk-gcc`.
+- **`xsdk/prueba_plugin`:** plugin mínimo para comprobar en la consola que xsdk genera plugins que DashLaunch carga.
+- **`xsdk/port`:** capa de compatibilidad (xtl.h, intrínsecas, xapi sobre el kernel, puente DllMain, 25 imports).
+  Los 66 fuentes del plugin compilan con GCC PowerPC y los símbolos están cubiertos.
+- **Pendiente:** enlazar `bt360.xex` con el GCC de xsdk, probar el plugin de prueba en consola y después el plugin
+  completo. El Manager (D3D9) aún no está portado: usar el del Release original mientras tanto.
 
 ## Qué se verificó y cómo
 | Cosa | Resultado | Cómo |
@@ -27,7 +36,12 @@ _Última actualización: 13 dic 2026 (sesión de creación del fork)._
 ## Último commit funcional verificado en consola
 v3.4.0 del repo original (`b2218e5`), según su autor. Nada de Blue360 Ultimate se ha ejecutado aún en una Xbox.
 
-## Próxima tarea (en orden)
+## Próxima tarea (en orden) — camino xsdk
+1. En la consola: probar `xsdk/build/blue360_xsdk_prueba.xex` (pasos en `xsdk/README.md`).
+2. Si funciona: probar `xsdk/build/bt360.xex` (plugin completo) con un mando y anotar el resultado en `docs/PRUEBAS.md`.
+3. Portar el Manager a la API gráfica de xsdk (`gpu.h`).
+
+## Próxima tarea (camino XDK, si algún día hay una copia legítima)
 1. En Windows con XDK: compilar `main` (`build.bat` y `manager\build_manager.bat`) y corregir cualquier advertencia de MSVC.
 2. `python tools/sign_release.py keygen`, commit de `manager/update_pubkey.h`, recompilar e instalar a mano en la consola.
 3. Publicar una beta de prueba (`canal: beta` en el CHANGELOG, `python tools/release.py`) y comprobar en la consola:

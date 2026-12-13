@@ -243,6 +243,48 @@
       ],
       "consulted": "2026-12-13",
       "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0013",
+      "topic": "toolchain",
+      "title": "xsdk (xenosworks/xsdk, MIT) compila .xex y plugins de DashLaunch sin el XDK",
+      "description": "SDK libre para Xbox 360: GCC 15 powerpc-xsdk-elf, imports por ordinal, elf2xex.py --dll para plugins (xsdk_add_plugin). Los plugins no pueden usar coma flotante ni VMX (el kernel puede ejecutarlos en DPC). Solo compila en Linux/WSL.",
+      "source": "github.com/xenosworks/xsdk, commit 9e6de98 (16 nov 2026): docs/GUIDE.md 'Plugins', src/plugin.c, Makefile",
+      "url": "https://github.com/xenosworks/xsdk",
+      "consulted": "2026-12-13",
+      "files": [
+        "xsdk/README.md",
+        "xsdk/Makefile"
+      ],
+      "evidence": "Confirmada mediante análisis de código",
+      "confidence": "alta",
+      "limitations": "El soporte de plugins de xsdk figura como 'sin verificar hasta el hito 69 paso 4'. Hay que probarlo en consola con xsdk/prueba_plugin.",
+      "tags": [
+        "xsdk",
+        "toolchain",
+        "plugin",
+        "XEX"
+      ]
+    },
+    {
+      "id": "K-0014",
+      "topic": "toolchain",
+      "title": "El plugin de Blue360 compila con GCC PowerPC usando solo una capa de compatibilidad",
+      "description": "Los 66 fuentes (src/, BTstack, SBC, minimp3, xsdk/port) compilan con GCC 14 powerpc-linux-gnu y el xtl.h de reemplazo; todos los símbolos externos quedan cubiertos por los imports de xsdk, xsdk/port/imports_blue360.txt (25 ordinales de Xenia) y libc/libgcc. Coma flotante solo en bt360_audio.c, bt360_guide.c y minimp3.",
+      "source": "Compilación de prueba en el entorno de desarrollo (13 dic 2026)",
+      "files": [
+        "xsdk/port/include/xtl.h",
+        "xsdk/port/xapi_compat.c",
+        "xsdk/port/imports_blue360.txt"
+      ],
+      "evidence": "Confirmada mediante pruebas automatizadas",
+      "confidence": "media",
+      "limitations": "Compilado con GCC 14 genérico, no con el GCC parcheado de xsdk; falta enlazar con libxsdk_plugin.a y arrancar en consola.",
+      "tags": [
+        "port",
+        "GCC",
+        "xsdk"
+      ]
     }
   ]
 }
