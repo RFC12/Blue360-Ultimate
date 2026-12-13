@@ -12,7 +12,17 @@ _Última actualización: 13 dic 2026 (sesión del port a xsdk)._
   - CI de GitHub Actions y documentación.
 - **Rama `fix/h1-envio-diferido`:** corrección candidata para H1 con mando activo (`docs/AUDITORIA.md` §3.1). **Sin probar en hardware.**
 
-## Compilar sin el XDK: port a xsdk (nuevo)
+## Decisión (13 dic 2026, tarde): ruta principal = el autor original compila con el XDK
+- **Los `.xex` de xsdk no funcionaron en la consola de RFC12** (ni el plugin mínimo de prueba). Ver experimento E-0005.
+  Como falla incluso el plugin mínimo, el problema está en el soporte de plugins de xsdk (sin verificar por sus
+  autores), no en Blue360. La ruta xsdk queda en pausa hasta tener el síntoma exacto o una corrección de xsdk.
+- **Ruta principal:** usar en la consola el Blue360 v3.4.0 oficial (compilado con el XDK y probado en hardware) y
+  proponer las mejoras al repo original como Pull Request, para que sebastian09781 (que sí tiene el XDK) las compile
+  y publique. Rama lista: `pr/novedades-actualizaciones` (pantalla de novedades, manifiesto v2, canal beta, recuperación,
+  release.py), adaptada a su repo, su clave y su servidor. `update_manifest.c` y `ui_whatsnew.c` compilan sin avisos
+  con MSVC `/W4 /WX` (Visual Studio 2026 Build Tools del PC de RFC12) y sus pruebas pasan con MSVC.
+
+## Compilar sin el XDK: port a xsdk (en pausa)
 El XDK de Microsoft no se puede conseguir legalmente, así que el camino es **xsdk** (libre, MIT). Ver `xsdk/README.md`.
 - **PC de RFC12:** WSL 2 + Debian 13 instalados; repo en `/root/Blue360-Ultimate` dentro de WSL; toolchain de xsdk en `/root/xsdk-gcc`.
 - **`xsdk/prueba_plugin`:** plugin mínimo para comprobar en la consola que xsdk genera plugins que DashLaunch carga.

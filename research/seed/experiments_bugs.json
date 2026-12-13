@@ -43,6 +43,17 @@
       "conclusion": "Descartada",
       "logs": "bt360_20261204_135540.log",
       "evidence": "Confirmada en hardware real"
+    },
+    {
+      "id": "E-0005",
+      "date": "2026-12-13",
+      "bug": "toolchain",
+      "hypothesis": "xsdk genera plugins de DashLaunch que cargan en una consola RGH real",
+      "setup": "blue360_xsdk_prueba.xex (16 KB, sin USB/BT) y bt360.xex (Blue360 completo) compilados con xsdk 9e6de98 en el PC de RFC12, probados en su Xbox 360 RGH",
+      "result": "RFC12 informa: 'los xex no funcionan' (ambos). Sin detalles todavia (log, aviso, congelamiento).",
+      "conclusion": "El fallo del plugin minimo apunta al soporte de plugins de xsdk (marcado como sin verificar por sus autores), no al codigo de Blue360. Ruta xsdk en pausa; se prioriza que el autor original compile con el XDK.",
+      "logs": "pendiente: Hdd1:\\blue360_xsdk_prueba.log, sintoma exacto",
+      "evidence": "Confirmada en hardware real"
     }
   ],
   "bugs": [
