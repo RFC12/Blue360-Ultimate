@@ -44,6 +44,12 @@
  *
  */
 
+/* Blue360: el XDK compila BTstack como C++ (/TP); xsdk lo compila como C (GCC). */
+#ifdef __cplusplus
+#define BLUE360_EXTERN_C extern "C"
+#else
+#define BLUE360_EXTERN_C
+#endif
 #include "btstack_config.h"
 
 
@@ -12097,11 +12103,11 @@ hci_stack_t * hci_get_stack() {
 
 #endif
 
-extern "C" uint8_t bt360_get_le_whitelist_capacity(void) {
+BLUE360_EXTERN_C uint8_t bt360_get_le_whitelist_capacity(void) {
     return (hci_stack != NULL) ? hci_stack->le_whitelist_capacity : 0u;
 }
 
-extern "C" int bt360_hci_watchdog_tick(uint32_t now_ms) {
+BLUE360_EXTERN_C int bt360_hci_watchdog_tick(uint32_t now_ms) {
     static uint32_t zero_since_ms = 0;
     static uint32_t init_since_ms = 0;
     static int      init_substate = -1;
