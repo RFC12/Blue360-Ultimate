@@ -1,0 +1,248 @@
+{
+  "knowledge": [
+    {
+      "id": "K-0001",
+      "topic": "kernel/xinputd",
+      "title": "XInputd decodifica el contexto de dispositivo como (clase << 28) | índice",
+      "description": "XInputdGetCapabilities/ReadState no usan el contexto como puntero: despachan por clase (1, 2, 3, 5 son dispositivos reales; el resto devuelve 0xC0000001). La clase 1 son los mandos inalámbricos propios con índice < 4. Un contexto virtual en clase 6 (0x60000005..) lo rechaza el kernel sin indexar nada y XAM lo liga sin problema.",
+      "source": "Ingeniería inversa del autor original (volcado xboxkrnl/xam por XBDM, tools/ppcdis.py)",
+      "files": [
+        "src/bt360_xinput.c",
+        "docs/PRUEBAS.md"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "verification": "Prueba A/B en retail 17559 (bt360_20261204_151340.log)",
+      "limitations": "Solo cubre el slot aparcado; con un mando activo sacar el adaptador sigue congelando (K-0003).",
+      "test_results": "Desconectar mando USB con slot ligado: sigue viva. Sacar dongle con slot en Silent-Park: sigue viva.",
+      "tags": [
+        "H1",
+        "H2",
+        "contexto virtual",
+        "clase 6"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0002",
+      "topic": "bluetooth/adaptadores",
+      "title": "CSR8510 A10 admite un solo enlace BLE a la vez",
+      "description": "LE Create Connection responde 0x09 (Connection Limit Exceeded) con un mando BLE ya conectado. El plugin deja de reintentar, avisa una vez y reintenta cuando se libera el enlace.",
+      "source": "docs/PRUEBAS.md (Límite del CSR8510)",
+      "files": [
+        "src/bt360_host.c"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "limitations": "No se sabe si es límite del chip o del firmware de ese clon concreto.",
+      "tags": [
+        "CSR8510",
+        "BLE",
+        "límite"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0003",
+      "topic": "estabilidad/H1",
+      "title": "Sacar el adaptador con un enlace Bluetooth activo congela la consola en < 250 ms",
+      "description": "Con un mando BLE conectado y con tráfico, sacar el dongle congela la consola antes de cualquier callback del plugin (ni 'USB REMOVE' ni errores en el log). Ocurre también sin ligar el mando a XAM, así que no es el contexto virtual. Sin mandos conectados el ciclo es limpio.",
+      "source": "docs/PRUEBAS.md (H1 con mando ACTIVO)",
+      "files": [
+        "src/hci_transport_xb360.c"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "verification": "bt360_20261205_234743.log, bt360_20261206_001158.log (traza con latido de 250 ms), bt360_20261206_002442.log (sin XAM)",
+      "limitations": "Causa raíz sin confirmar. Ver hipótesis K-0008.",
+      "tags": [
+        "H1",
+        "congelamiento",
+        "adaptador",
+        "remove"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0004",
+      "topic": "estabilidad/H2",
+      "title": "Reclamar un mando USB HID con un slot virtual ligado congela dentro del kernel",
+      "description": "Bisección: si el plugin no reclama el mando USB, sigue viva; si lo reclama (aunque lo rechace en AddDevice sin tocarlo), congela. Reclamar el dongle (clase E0) en el mismo estado no congela. Protección actual: MatchDevice no reclama mandos USB HID si hay un slot ligado.",
+      "source": "docs/PRUEBAS.md (H2)",
+      "files": [
+        "src/hci_transport_xb360.c",
+        "src/bt360_usb_hid.c"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "limitations": "Causa interna de USBD (0x800D9730 / 0x800D6FA8) sin aislar.",
+      "tags": [
+        "H2",
+        "USB",
+        "HID",
+        "congelamiento"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0005",
+      "topic": "bluetooth/adaptadores",
+      "title": "Tras un congelamiento el CSR8510 no responde a HCI Reset; un reinicio USB lo revive",
+      "description": "Desde v3.3.0 el plugin llama a UsbdResetDevice(dev, 1) a los 15 s si la inicialización HCI se atasca, una vez por arranque.",
+      "source": "docs/PRUEBAS.md",
+      "files": [
+        "src/hci_transport_xb360.c"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "tags": [
+        "CSR8510",
+        "recuperación"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0006",
+      "topic": "actualizaciones",
+      "title": "Modelo de confianza del actualizador: firma propia ECDSA P-256, sin cadena de certificados",
+      "description": "TLS (BearSSL) es solo el transporte que exige GitHub; no se valida la cadena porque el reloj de la consola suele estar mal. El manifiesto está firmado con una clave propia y cada .xex se comprueba por SHA-256. Una conexión manipulada solo puede hacer fallar la actualización.",
+      "source": "manager/updater.c",
+      "files": [
+        "manager/updater.c",
+        "tools/sign_release.py",
+        "manager/update_pubkey.h"
+      ],
+      "evidence": "Confirmada mediante pruebas automatizadas",
+      "confidence": "alta",
+      "test_results": "tools/hosttest/test_signature.c verifica con BearSSL las firmas que produce sign_release.py y rechaza un bit cambiado.",
+      "tags": [
+        "seguridad",
+        "firma",
+        "BearSSL"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0007",
+      "topic": "actualizaciones",
+      "title": "La API REST de GitHub limita a 60 solicitudes por hora sin autenticar",
+      "description": "Por eso la consola usa las URLs directas releases/latest/download/<archivo> y no api.github.com.",
+      "source": "Documentación de GitHub (rate limits)",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "evidence": "Información pendiente de verificar",
+      "confidence": "media",
+      "limitations": "Cifra conocida; volver a comprobarla en la documentación antes de depender de ella.",
+      "tags": [
+        "GitHub",
+        "API"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0008",
+      "topic": "estabilidad/H1",
+      "title": "Hipótesis: tormenta de reenvíos TX dentro del callback de error al retirar el adaptador",
+      "description": "OnBulkOutComplete y OnControlComplete llaman a PumpTxOnCpu2() también cuando la transferencia falla. Si al retirar el adaptador USBD completa cada envío nuevo de forma síncrona con error, la cola de TX se vacía en recursión a DISPATCH_LEVEL (OnBulkOutComplete -> Pump -> UsbdQueueAsyncTransfer -> OnBulkOutComplete ...). Solo pasa con tráfico (enlace activo), coincide con 'congela en < 250 ms sin log' y explicaría por qué sin mandos el ciclo es limpio.",
+      "source": "Análisis de src/hci_transport_xb360.c (auditoría de Blue360 Ultimate)",
+      "files": [
+        "src/hci_transport_xb360.c"
+      ],
+      "evidence": "Hipótesis técnica",
+      "confidence": "media",
+      "verification": "Pendiente: probar la rama fix/h1-envio-diferido en hardware (docs/AUDITORIA.md).",
+      "limitations": "No se ha comprobado que USBD complete de forma síncrona con error. Los reintentos de INT/BULK IN están acotados a 8, así que no son candidatos.",
+      "tags": [
+        "H1",
+        "hipótesis",
+        "DPC",
+        "recursión"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0009",
+      "topic": "kernel/xinputd",
+      "title": "El sistema llama de forma rutinaria a XInputd 485/487/488/492 con el contexto virtual",
+      "description": "Al ligarse un mando virtual el sistema invoca GetDeviceStats (492), GetCapabilities (485) y Notify (488) con nuestro contexto. Los guards devuelven éxito y capacidades válidas.",
+      "source": "docs/PRUEBAS.md (bt360_20261204_144816.log)",
+      "files": [
+        "src/bt360_xinput.c"
+      ],
+      "evidence": "Confirmada en hardware real",
+      "confidence": "alta",
+      "tags": [
+        "XInputd",
+        "guards"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0010",
+      "topic": "ui",
+      "title": "La fuente del Manager solo dibuja ASCII, vocales acentuadas ES/PT, ñ, ü, ¿, ¡, °, •, ↔ y ×",
+      "description": "El atlas lo genera tools/bake_ui_atlas.py y lo decodifica decode_glyph() en manager/ui_d3d9.c. Las notas de versión deben limitarse a ese conjunto; tools/changelog.py sustituye o quita el resto.",
+      "source": "tools/bake_ui_atlas.py",
+      "files": [
+        "tools/bake_ui_atlas.py",
+        "manager/ui_d3d9.c",
+        "tools/changelog.py"
+      ],
+      "evidence": "Confirmada mediante análisis de código",
+      "confidence": "alta",
+      "tags": [
+        "fuente",
+        "UTF-8",
+        "notas"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0011",
+      "topic": "licencias",
+      "title": "BTstack: gratis solo para uso personal y no comercial",
+      "description": "third_party/btstack tiene licencia propia de BlueKitchen. Blue360 Ultimate no puede venderse ni usarse comercialmente sin licencia de BlueKitchen.",
+      "source": "LICENSE.md / third_party/btstack/LICENSE",
+      "files": [
+        "LICENSE.md"
+      ],
+      "evidence": "Confirmada mediante análisis de código",
+      "confidence": "alta",
+      "tags": [
+        "licencia",
+        "BTstack"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    },
+    {
+      "id": "K-0012",
+      "topic": "actualizaciones",
+      "title": "La consola solo puede detectar Releases, no commits",
+      "description": "El .xex se compila con el XDK (no disponible en GitHub Actions) y se firma con la clave privada del autor. La consola descarga update2.txt del último Release; un push sin Release no cambia nada en la consola.",
+      "source": "Diseño de Blue360 Ultimate",
+      "files": [
+        "tools/release.py",
+        "docs/ACTUALIZACIONES.md"
+      ],
+      "evidence": "Confirmada mediante análisis de código",
+      "confidence": "alta",
+      "tags": [
+        "releases",
+        "XDK",
+        "CI"
+      ],
+      "consulted": "2026-12-13",
+      "ref_version": "Blue360 v3.4.0 (commit b2218e5)"
+    }
+  ]
+}

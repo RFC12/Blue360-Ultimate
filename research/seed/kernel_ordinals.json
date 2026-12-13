@@ -1,0 +1,184 @@
+{
+  "kernel_ordinals": [
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 486,
+      "name": "XInputdReadState",
+      "used_in": "src/bt360_xinput.c (detour)",
+      "notes": "",
+      "evidence": "Confirmada en hardware real",
+      "signature": "NTSTATUS(DWORD ctx, PDWORD packet, PXINPUT_GAMEPAD, PBOOL)"
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 485,
+      "name": "XInputdGetCapabilities",
+      "used_in": "src/bt360_xinput.c (guard de contexto virtual)",
+      "notes": "Nombre según docs/PRUEBAS.md",
+      "evidence": "Confirmada en hardware real",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 487,
+      "name": "XInputd (guard)",
+      "used_in": "src/bt360_xinput.c (guard de contexto virtual)",
+      "notes": "Nombre sin confirmar en este repo",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 488,
+      "name": "XInputdNotify",
+      "used_in": "src/bt360_xinput.c (guard de contexto virtual)",
+      "notes": "Nombre según docs/PRUEBAS.md",
+      "evidence": "Confirmada en hardware real",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 492,
+      "name": "XInputdGetDeviceStats",
+      "used_in": "src/bt360_xinput.c (guard de contexto virtual)",
+      "notes": "Nombre según docs/PRUEBAS.md",
+      "evidence": "Confirmada en hardware real",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 646,
+      "name": "XInputd (guard)",
+      "used_in": "src/bt360_xinput.c (guard de contexto virtual)",
+      "notes": "Nombre sin confirmar en este repo",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 745,
+      "name": "Usbd (autenticación de dispositivo)",
+      "used_in": "src/bt360_xinput.c apply_usbd_sec_patch",
+      "notes": "Se parchea a 'li r3,1; blr' en kernel >= 13604 (equivalente a UsbdSecPatch)",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 800,
+      "name": "MEC register (captura de audio)",
+      "used_in": "src/bt360_audio.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 801,
+      "name": "MEC unregister",
+      "used_in": "src/bt360_audio.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 802,
+      "name": "MEC capture",
+      "used_in": "src/bt360_audio.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 403,
+      "name": "XexExecutableModuleHandle",
+      "used_in": "src/hci_transport_xb360.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xboxkrnl.exe",
+      "ordinal": 890,
+      "name": "UsbdResetDevice / reset de no reconocido",
+      "used_in": "src/hci_transport_xb360.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 401,
+      "name": "XamInputGetState",
+      "used_in": "src/bt360_xinput.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": "DWORD(DWORD user, DWORD flags, XINPUT_STATE*)"
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 402,
+      "name": "XamInputSetState",
+      "used_in": "src/bt360_xinput.c (detour, vibración)",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 685,
+      "name": "XamInputGetCapabilitiesEx",
+      "used_in": "src/bt360_xinput.c (detour)",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 656,
+      "name": "XNotifyQueueUI",
+      "used_in": "src/bt360_xinput.c (avisos)",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 748,
+      "name": "XamIsUIActive",
+      "used_in": "src/bt360_xinput.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 1286,
+      "name": "XamInputSendXenonButtonPress",
+      "used_in": "src/bt360_xinput.c (botón Guía)",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 855,
+      "name": "XuiSceneCreate",
+      "used_in": "src/bt360_guide.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    },
+    {
+      "module": "xam.xex",
+      "ordinal": 421,
+      "name": "XamLaunchTitleEx (import de la Guía)",
+      "used_in": "src/bt360_guide.c",
+      "notes": "",
+      "evidence": "Confirmada mediante análisis de código",
+      "signature": null
+    }
+  ]
+}

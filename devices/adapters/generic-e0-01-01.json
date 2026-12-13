@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "generic-e0-01-01",
+  "name": "Cualquier adaptador con clase USB E0/01/01",
+  "chipset": "Varios",
+  "vid": "*",
+  "pids": [
+    "*"
+  ],
+  "bt_version": "Variable",
+  "usb_class": "E0/01/01",
+  "firmware": "Algunos chips (Realtek, Intel, MediaTek) necesitan firmware que Blue360 no carga",
+  "profiles": [],
+  "status": "desconocido",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [
+    "src/hci_transport_xb360.c: se reclama por clase de dispositivo o de interfaz"
+  ],
+  "known_issues": [
+    "Broadcom BCM20702 usa clase FF (vendor): no se reclama todavía"
+  ]
+}

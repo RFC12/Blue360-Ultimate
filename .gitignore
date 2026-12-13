@@ -34,3 +34,8 @@ tools/__pycache__/
 tools/assets_360/
 
 HANDOFF_GEMINI.md
+
+# Blue360 Ultimate
+research/knowledge.db
+release_key.pem
+*.pem

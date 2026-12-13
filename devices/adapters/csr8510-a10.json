@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "csr8510-a10",
+  "name": "CSR8510 A10 (dongles genéricos 'CSR 4.0')",
+  "chipset": "Qualcomm/CSR CSR8510 A10",
+  "vid": "0A12",
+  "pids": [
+    "0001"
+  ],
+  "bt_version": "4.0 (Classic + LE)",
+  "usb_class": "E0/01/01",
+  "firmware": "No requiere",
+  "profiles": [
+    "HID Classic",
+    "HOGP (BLE)",
+    "A2DP/AVRCP"
+  ],
+  "status": "funciona",
+  "evidence": "Confirmada en hardware real",
+  "verified": [
+    "docs/PRUEBAS.md 1.1-1.2: fabricante 0x000A, endpoints OK, Wi-Fi intacto"
+  ],
+  "known_issues": [
+    "Solo 1 enlace BLE a la vez (0x09 Connection Limit Exceeded)",
+    "Tras un congelamiento no responde a HCI Reset: el plugin lo reinicia por USB a los 15 s (v3.3.0)",
+    "Muchos clones baratos usan este VID:PID con chips distintos"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "xbox360-original",
+  "name": "Mando original de Xbox 360",
+  "vendor": "Microsoft",
+  "vid": "045E",
+  "pids": [
+    "028E",
+    "0719"
+  ],
+  "connection": [
+    "usb",
+    "rf-nativo"
+  ],
+  "pad_type": null,
+  "parser": "Lo maneja la consola, no Blue360",
+  "pairing": "Nativo",
+  "reconnect": "Nativo",
+  "rumble": "Nativo",
+  "led": "Nativo",
+  "battery": "Nativo",
+  "status": "nativo",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [
+    "Blue360 nunca reclama VID 045E por USB (src/bt360_usb_hid.c)"
+  ],
+  "schema": 1
+}

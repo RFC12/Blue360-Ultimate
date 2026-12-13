@@ -1,0 +1,25 @@
+{
+  "id": "switch-pro",
+  "name": "Nintendo Switch Pro Controller",
+  "vendor": "Nintendo",
+  "vid": "057E",
+  "pids": [
+    "2009"
+  ],
+  "connection": [
+    "bt-classic",
+    "usb"
+  ],
+  "pad_type": "BT_PAD_SWITCH_PRO",
+  "parser": "parse_switch_pro",
+  "pairing": "Botón de sincronización superior",
+  "reconnect": "Página",
+  "rumble": "Pendiente",
+  "led": "Pendiente",
+  "battery": null,
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [],
+  "schema": 1
+}

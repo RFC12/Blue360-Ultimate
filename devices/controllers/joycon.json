@@ -1,0 +1,27 @@
+{
+  "id": "joycon",
+  "name": "Joy-Con (L / R)",
+  "vendor": "Nintendo",
+  "vid": "057E",
+  "pids": [
+    "2006",
+    "2007"
+  ],
+  "connection": [
+    "bt-classic"
+  ],
+  "pad_type": "BT_PAD_SWITCH_PRO",
+  "parser": "se detecta como Switch Pro",
+  "pairing": "Botón de sincronización",
+  "reconnect": null,
+  "rumble": null,
+  "led": null,
+  "battery": null,
+  "status": "por-probar",
+  "evidence": "Información pendiente de verificar",
+  "verified": [],
+  "known_issues": [
+    "Un Joy-Con suelto tiene menos botones: el mapeo como Pro no está validado"
+  ],
+  "schema": 1
+}

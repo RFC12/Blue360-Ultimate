@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "motorola-pc850",
+  "name": "Motorola PC850",
+  "chipset": "Broadcom BCM2035",
+  "vid": "22B8",
+  "pids": [
+    "0850"
+  ],
+  "bt_version": "1.2 (solo Classic)",
+  "usb_class": "E0/01/01",
+  "firmware": "No requiere",
+  "profiles": [
+    "HID Classic"
+  ],
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [
+    "Rama compat/pc850-test del repositorio original"
+  ],
+  "known_issues": [
+    "Sin BLE: no sirve para mandos Xbox One/Series"
+  ]
+}

@@ -5,10 +5,18 @@
       y escribe manager/update_pubkey.h. GUARDA UNA COPIA DE LA CLAVE: sin ella no
       podras publicar actualizaciones para quienes ya instalaron Blue360.
 
-  python tools/sign_release.py release "Novedad 1|Novedad 2"
+  python tools/sign_release.py release ["Novedad 1|Novedad 2"]
       Lee build/bt360.xex y build/bt360_manager.xex (compilados con la version de
       manager/updater.h) y deja en build/release/ todo lo que hay que subir al Release
-      vX.Y de GitHub: update.txt, update.sig, bt360.xex, default.xex y Blue360_vX.Y.zip.
+      vX.Y de GitHub: update.txt, update.sig (v1, para instalaciones antiguas),
+      update2.txt, update2.sig (v2, notas enriquecidas desde CHANGELOG.md), bt360.xex,
+      default.xex y Blue360_vX.Y.zip. Sin notas, la linea v1 se arma desde el CHANGELOG.
+
+  Lo normal es no llamar a este script a mano: usa tools/release.py, que compila, firma
+  y publica en un solo paso.
+
+  La clave privada vive SOLO en tu PC (%LOCALAPPDATA%\\bt360\\release_key.pem o la ruta de
+  la variable BLUE360_RELEASE_KEY). Nunca la subas a GitHub.
 """
 import hashlib
 import os
@@ -22,7 +30,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature, encode_dss_signature
 
 ROOT = Path(__file__).resolve().parent.parent
-KEY = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "bt360" / "release_key.pem"
+KEY = Path(os.environ.get("BLUE360_RELEASE_KEY") or
+           Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "bt360" / "release_key.pem")
 PUBH = ROOT / "manager" / "update_pubkey.h"
 OUT = ROOT / "build" / "release"
 
@@ -47,7 +56,8 @@ la consola se congela; apaga los controles antes de sacarlo.
 Se ofrece "tal cual", sin garantia de ningun tipo: lo usas bajo tu propia
 responsabilidad. Proyecto independiente, sin relacion con Microsoft.
 
-Guia completa y reporte de errores: https://github.com/sebastian09781/Blue360
+Blue360 Ultimate: https://github.com/RFC12/Blue360-Ultimate
+Basado en Blue360 de sebastian09781 (https://github.com/sebastian09781/Blue360) y BT360 de Tupapa2712.
 """
 
 
@@ -84,11 +94,32 @@ def sign_raw(key, data):
     return sig
 
 
-def release(notes):
+def v1_notes_from_changelog(v):
+    """Linea unica para el manifiesto v1: destacados y novedades separados por |, max 500 bytes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import changelog
+    entry = changelog.find(changelog.parse()[0], v)
+    parts = [h["es"].split("|")[0].strip() for h in entry["hl"]] + [i["es"] for i in entry["items"] if i["cat"] == "new"]
+    out = ""
+    for p in parts:
+        p = p.replace("|", "/")
+        if len((out + "|" + p).encode("utf-8")) > 500:
+            break
+        out = p if not out else out + "|" + p
+    return out or f"Blue360 v{v}"
+
+
+def release(notes=None):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import changelog
     v = version()
+    if not KEY.exists():
+        sys.exit(f"No encuentro la clave privada en {KEY}. Crea una con: python tools/sign_release.py keygen")
     key = serialization.load_pem_private_key(KEY.read_bytes(), None)
     plugin = (ROOT / "build" / "bt360.xex").read_bytes()
     manager = (ROOT / "build" / "bt360_manager.xex").read_bytes()
+    if notes is None:
+        notes = v1_notes_from_changelog(v)
     if "\n" in notes:
         sys.exit("Las notas van en una sola linea; separa las novedades con |")
     manifest = (f"version={v}\n"
@@ -98,6 +129,11 @@ def release(notes):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "update.txt").write_bytes(manifest)
     (OUT / "update.sig").write_bytes(sign_raw(key, manifest))
+    man2, warnings = changelog.build_manifest(v, [("plugin", plugin), ("manager", manager)])
+    for w in warnings:
+        print("AVISO:", w)
+    (OUT / "update2.txt").write_bytes(man2)
+    (OUT / "update2.sig").write_bytes(sign_raw(key, man2))
     (OUT / "bt360.xex").write_bytes(plugin)
     (OUT / "default.xex").write_bytes(manager)
     with zipfile.ZipFile(OUT / f"Blue360_v{v}.zip", "w", zipfile.ZIP_DEFLATED) as z:
@@ -105,16 +141,14 @@ def release(notes):
         z.writestr("Apps/Blue360/default.xex", manager)
         z.writestr("Apps/Blue360/bt360.xex", plugin)  # the app installs it by itself (manager/installer.c)
         z.writestr("LEEME.txt", LEEME.format(v=v).replace("\n", "\r\n"))
-    print(f"Listo en {OUT.relative_to(ROOT)} (v{v}). Publicalo con:")
-    print(f'  gh release create v{v} build/release/update.txt build/release/update.sig '
-          f'build/release/bt360.xex build/release/default.xex build/release/Blue360_v{v}.zip '
-          f'--title "Blue360 v{v}" --notes "{notes.replace("|", " / ")}"')
+    (OUT / "NOTAS.md").write_text(changelog.notes_markdown(v), encoding="utf-8")
+    print(f"Listo en {OUT.relative_to(ROOT)} (v{v}). Publicalo con: python tools/release.py publish")
 
 
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "keygen":
         keygen()
-    elif len(sys.argv) >= 3 and sys.argv[1] == "release":
-        release(sys.argv[2])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "release":
+        release(sys.argv[2] if len(sys.argv) >= 3 else None)
     else:
         sys.exit(__doc__)

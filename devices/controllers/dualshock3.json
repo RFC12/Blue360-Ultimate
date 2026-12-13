@@ -1,0 +1,25 @@
+{
+  "id": "dualshock3",
+  "name": "DualShock 3 (SIXAXIS)",
+  "vendor": "Sony",
+  "vid": "054C",
+  "pids": [
+    "0268"
+  ],
+  "connection": [
+    "bt-classic",
+    "usb"
+  ],
+  "pad_type": "BT_PAD_DS3",
+  "parser": "parse_ds3",
+  "pairing": "Conectar por USB una vez: Blue360 escribe la dirección del adaptador en el mando",
+  "reconnect": "PS",
+  "rumble": "Código presente",
+  "led": "LED de jugador (código)",
+  "battery": null,
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [],
+  "schema": 1
+}

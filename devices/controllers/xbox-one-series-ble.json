@@ -1,0 +1,30 @@
+{
+  "id": "xbox-one-series-ble",
+  "name": "Mando Xbox One S / Series X|S (Bluetooth LE)",
+  "vendor": "Microsoft",
+  "vid": "045E",
+  "pids": [
+    "*"
+  ],
+  "connection": [
+    "ble"
+  ],
+  "pad_type": "BT_PAD_XBOX_BLE",
+  "parser": "parse_xbox_ble (src/bt360_hid_parse.c)",
+  "pairing": "Botón de emparejado del mando + modo emparejar en el Manager",
+  "reconnect": "Reconexión LE automática (~2 s)",
+  "rumble": "Pendiente de verificar",
+  "led": null,
+  "battery": "BAS por BLE",
+  "status": "funciona",
+  "evidence": "Confirmada en hardware real",
+  "verified": [
+    "docs/PRUEBAS.md 2.1: reconectó solo por BLE en ~2 s, cifrado OK, Jugador 2",
+    "docs/PRUEBAS.md 2.7: batería 100 %"
+  ],
+  "known_issues": [
+    "Con un CSR8510 solo cabe 1 enlace BLE a la vez (LE Create Connection 0x09)",
+    "Emparejar desde cero no está probado"
+  ],
+  "schema": 1
+}

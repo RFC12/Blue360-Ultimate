@@ -32,6 +32,14 @@ SOFTWARE.
 
 ---
 
+## 1b. Modificaciones de **Blue360 Ultimate** (**MIT License**)
+
+Copyright (c) 2026 **RFC12** (`github.com/RFC12`)
+
+Los archivos nuevos y las modificaciones que Blue360 Ultimate añade sobre Blue360 se distribuyen bajo la misma licencia **MIT** de la sección 1, conservando íntegro el aviso de copyright de Juan Sebastian Rodríguez Casas. Blue360 Ultimate es un fork de Blue360: el crédito del proyecto y de su diseño original es de su autor.
+
+---
+
 ## 2. Proyecto original (**BT360**)
 
 Blue360 tomó como base **[BT360](https://github.com/Tupapa2712/bt360)**, creado por **Tupapa2712**.

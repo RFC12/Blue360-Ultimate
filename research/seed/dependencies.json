@@ -1,0 +1,53 @@
+{
+  "dependencies": [
+    {
+      "name": "BTstack",
+      "path": "third_party/btstack",
+      "license": "BlueKitchen (no comercial)",
+      "restrictions": "Solo uso personal y no comercial sin licencia",
+      "used_for": "Pila Bluetooth: HID, HOGP, A2DP/AVDTP, SBC"
+    },
+    {
+      "name": "BearSSL",
+      "path": "third_party/bearssl",
+      "license": "MIT",
+      "restrictions": "Conservar aviso",
+      "used_for": "TLS y ECDSA/SHA-256 del actualizador"
+    },
+    {
+      "name": "minimp3",
+      "path": "third_party/minimp3",
+      "license": "CC0 1.0",
+      "restrictions": "Ninguna",
+      "used_for": "Decodificador MP3 del reproductor"
+    },
+    {
+      "name": "Selawik / Titillium Web / Outfit",
+      "path": "tools/fonts",
+      "license": "SIL OFL 1.1",
+      "restrictions": "No vender la fuente sola",
+      "used_for": "Fuentes del Manager"
+    },
+    {
+      "name": "Gamepad-Asset-Pack",
+      "path": "tools/icons/pads",
+      "license": "MIT",
+      "restrictions": "Conservar aviso",
+      "used_for": "Ilustraciones de mandos"
+    },
+    {
+      "name": "BT360 (Tupapa2712)",
+      "path": "src/ (parte)",
+      "license": "Sin archivo de licencia",
+      "restrictions": "Derechos reservados por su autor: no relicenciar esas partes",
+      "used_for": "Base original del proyecto"
+    },
+    {
+      "name": "Blue360 (sebastian09781)",
+      "path": "todo el repositorio",
+      "license": "MIT",
+      "restrictions": "Conservar copyright y aviso",
+      "used_for": "Proyecto del que deriva Blue360 Ultimate"
+    }
+  ]
+}

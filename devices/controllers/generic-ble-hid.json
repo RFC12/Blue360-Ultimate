@@ -1,0 +1,28 @@
+{
+  "id": "generic-ble-hid",
+  "name": "Mando genérico Bluetooth LE (HOGP)",
+  "vendor": "Varios",
+  "vid": "*",
+  "pids": [
+    "*"
+  ],
+  "connection": [
+    "ble"
+  ],
+  "pad_type": "BT_PAD_GENERIC_HID",
+  "parser": "Parser genérico por descriptor HID",
+  "pairing": "Modo emparejar del mando",
+  "reconnect": null,
+  "rumble": null,
+  "led": null,
+  "battery": null,
+  "status": "parcial",
+  "evidence": "Confirmada en hardware real",
+  "verified": [
+    "docs/PRUEBAS.md 2.2: 'kLPB5000Qi' conecta y los botones responden"
+  ],
+  "known_issues": [
+    "Mantener un botón contaba como una sola pulsación; arreglo subido sin probar"
+  ],
+  "schema": 1
+}

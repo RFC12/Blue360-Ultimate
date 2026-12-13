@@ -1,0 +1,28 @@
+{
+  "id": "generic-usb-hid",
+  "name": "Mando genérico USB HID",
+  "vendor": "Varios",
+  "vid": "*",
+  "pids": [
+    "*"
+  ],
+  "connection": [
+    "usb"
+  ],
+  "pad_type": "BT_PAD_GENERIC_HID",
+  "parser": "Parser genérico por descriptor HID",
+  "pairing": null,
+  "reconnect": null,
+  "rumble": null,
+  "led": null,
+  "battery": null,
+  "status": "funciona",
+  "evidence": "Confirmada en hardware real",
+  "verified": [
+    "docs/PRUEBAS.md 2.3: 'Generic HID (0583:A000)' por cable, Jugador 1"
+  ],
+  "known_issues": [
+    "H2: no se toma si ya hay un mando Bluetooth ligado desde el arranque (protección contra congelamiento)"
+  ],
+  "schema": 1
+}

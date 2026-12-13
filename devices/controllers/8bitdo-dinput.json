@@ -1,0 +1,27 @@
+{
+  "id": "8bitdo-dinput",
+  "name": "8BitDo (modo D-Input)",
+  "vendor": "8BitDo",
+  "vid": "2DC8",
+  "pids": [
+    "*"
+  ],
+  "connection": [
+    "usb",
+    "bt-classic"
+  ],
+  "pad_type": "BT_PAD_GENERIC_HID",
+  "parser": "Parser genérico por descriptor HID",
+  "pairing": "Según modelo",
+  "reconnect": null,
+  "rumble": null,
+  "led": null,
+  "battery": null,
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [
+    "Por USB solo se toma si la interfaz 0 es HID pura (03/00/00); en modo XInput lo maneja la consola"
+  ],
+  "schema": 1
+}

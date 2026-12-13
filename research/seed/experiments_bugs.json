@@ -1,0 +1,72 @@
+{
+  "experiments": [
+    {
+      "id": "E-0001",
+      "date": "2026-12-04",
+      "bug": "H1",
+      "hypothesis": "Guards en 24 exports XInputd evitan el congelamiento",
+      "setup": "Build H1 GUARD, mando USB + Xbox One BLE aparcado",
+      "result": "Sigue congelando al desconectar el mando USB",
+      "conclusion": "Los guards no lo arreglan; el cuelgue ocurre antes de RemoveDevice",
+      "logs": "live_h1.log 14:52",
+      "evidence": "Confirmada en hardware real"
+    },
+    {
+      "id": "E-0002",
+      "date": "2026-12-04",
+      "bug": "H1",
+      "hypothesis": "Contexto virtual en clase 6 en vez de 0x10000005",
+      "setup": "Prueba A/B en 17559",
+      "result": "Desconexión USB y retirada del dongle con slot aparcado: sigue viva",
+      "conclusion": "Confirmada para slot aparcado",
+      "logs": "bt360_20261204_151340.log",
+      "evidence": "Confirmada en hardware real"
+    },
+    {
+      "id": "E-0003",
+      "date": "2026-12-06",
+      "bug": "H1",
+      "hypothesis": "El contexto virtual causa el congelamiento con mando activo",
+      "setup": "Interruptor Hdd1:\\bt360_h1_noxam.txt (sin ligar a XAM), Xbox One BLE conectado, sacar dongle",
+      "result": "Congela igual",
+      "conclusion": "Descartado: basta un enlace BT activo con tráfico",
+      "logs": "bt360_20261206_002442.log",
+      "evidence": "Confirmada en hardware real"
+    },
+    {
+      "id": "E-0004",
+      "date": "2026-12-04",
+      "bug": "H1",
+      "hypothesis": "Queda una transferencia USB atascada tras la desconexión",
+      "setup": "Traza 'H1 USB: ... atascado'",
+      "result": "Ninguna transferencia atascada",
+      "conclusion": "Descartada",
+      "logs": "bt360_20261204_135540.log",
+      "evidence": "Confirmada en hardware real"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "H1",
+      "title": "Congelamiento al retirar el adaptador con un mando conectado",
+      "status": "abierto (mitigado con aviso)",
+      "severity": "crítica",
+      "summary": "Slot aparcado: resuelto con clase 6. Mando activo: congela en < 250 ms sin log.",
+      "root_cause": "Desconocida para el caso activo (hipótesis K-0008).",
+      "workaround": "Apagar los mandos antes de sacar el adaptador.",
+      "fix": "Rama fix/h1-envio-diferido (sin probar en hardware).",
+      "evidence": "Confirmada en hardware real"
+    },
+    {
+      "id": "H2",
+      "title": "Congelamiento al enchufar un mando USB con un mando BT ligado",
+      "status": "protegido, causa abierta",
+      "severity": "alta",
+      "summary": "Reclamar un HID USB con slot ligado congela en USBD.",
+      "root_cause": "Dentro de USBD, sin aislar.",
+      "workaround": "Conectar los mandos USB antes que los Bluetooth.",
+      "fix": "MatchDevice no reclama HID USB si hay slot ligado.",
+      "evidence": "Confirmada en hardware real"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "dualshock4",
+  "name": "DualShock 4",
+  "vendor": "Sony",
+  "vid": "054C",
+  "pids": [
+    "05C4",
+    "09CC",
+    "0BA0"
+  ],
+  "connection": [
+    "bt-classic",
+    "usb"
+  ],
+  "pad_type": "BT_PAD_DS4",
+  "parser": "parse_ds4 (report 0x11 de 78 bytes o 0x01 de 10 bytes)",
+  "pairing": "PS + Share hasta que parpadee",
+  "reconnect": "Página desde la consola",
+  "rumble": "Código presente",
+  "led": "Barra de luz (código)",
+  "battery": "Report 0x11",
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [
+    "Reintento de init y modo directo desde v3.3.0"
+  ],
+  "schema": 1
+}

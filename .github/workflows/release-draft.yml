@@ -1,0 +1,38 @@
+# Al subir cambios al CHANGELOG en main, prepara (o actualiza) un BORRADOR de Release con las notas de la version
+# mas reciente. Un borrador no llega a ninguna consola: el Release real lo publica tools/release.py desde tu PC,
+# con los .xex compilados con el XDK y firmados con tu clave.
+name: Borrador de Release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Crear o actualizar el borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python -c "import sys; sys.path.insert(0,'tools'); import changelog; print(changelog.parse()[0][0]['version'])")
+          python tools/changelog.py notes "$V" > notas.md
+          if gh release view "v$V" --json isDraft -q .isDraft > estado.txt 2>/dev/null; then
+            if [ "$(cat estado.txt)" = "true" ]; then
+              gh release edit "v$V" --notes-file notas.md
+              echo "Borrador v$V actualizado"
+            else
+              echo "v$V ya esta publicada: no se toca"
+            fi
+          else
+            gh release create "v$V" --draft --title "Blue360 Ultimate v$V (borrador)" --notes-file notas.md --target "$GITHUB_SHA"
+            echo "Borrador v$V creado. Publicalo con: python tools/release.py"
+          fi

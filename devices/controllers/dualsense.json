@@ -1,0 +1,28 @@
+{
+  "id": "dualsense",
+  "name": "DualSense / DualSense Edge",
+  "vendor": "Sony",
+  "vid": "054C",
+  "pids": [
+    "0CE6",
+    "0DF2"
+  ],
+  "connection": [
+    "bt-classic",
+    "usb"
+  ],
+  "pad_type": "BT_PAD_DUALSENSE",
+  "parser": "parse_dualsense",
+  "pairing": "PS + Create",
+  "reconnect": "Página desde la consola",
+  "rumble": "Código presente (sin gatillos adaptativos)",
+  "led": "Código presente",
+  "battery": "Report",
+  "status": "por-probar",
+  "evidence": "Confirmada mediante análisis de código",
+  "verified": [],
+  "known_issues": [
+    "Gatillos adaptativos y háptica avanzada no tienen equivalente en Xbox 360"
+  ],
+  "schema": 1
+}

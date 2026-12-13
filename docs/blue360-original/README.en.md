@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="assets/aurora/background.png" alt="Blue360 — Bluetooth controllers, headphones & MP3 music for Xbox 360" width="840" />
+  <img src="../../assets/aurora/background.png" alt="Blue360 — Bluetooth controllers, headphones & MP3 music for Xbox 360" width="840" />
 </p>
 
 <p align="center">
-  <img src="assets/brand/blue360_lockup_horizontal.png" alt="Blue360" width="320" />
+  <img src="../../assets/brand/blue360_lockup_horizontal.png" alt="Blue360" width="320" />
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
   <a href="https://github.com/sebastian09781/Blue360/releases"><img src="https://img.shields.io/github/downloads/sebastian09781/Blue360/total?label=Downloads&style=flat-square&labelColor=30363d&color=107c10" alt="Downloads" /></a>
   <a href="https://github.com/sebastian09781/Blue360/stargazers"><img src="https://img.shields.io/github/stars/sebastian09781/Blue360?label=Stars&style=flat-square&labelColor=30363d&color=d99a00" alt="Stars" /></a>
   <img src="https://img.shields.io/badge/Xbox_360-RGH_%C2%B7_JTAG-5d7a45?style=flat-square&labelColor=30363d" alt="Xbox 360 RGH JTAG" />
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-57606a?style=flat-square&labelColor=30363d" alt="MIT License" /></a>
+  <a href="../../LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-57606a?style=flat-square&labelColor=30363d" alt="MIT License" /></a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ Use **modern wireless controllers** (Xbox One/Series, PS3, PS4, PS5, Switch Pro,
 Just plug in an affordable USB Bluetooth adapter (like **CSR8510 A10**) and **Blue360 installs the plugin for you automatically**.
 
 > [!WARNING]
-> **Blue360 is in beta.** Known issue: **do not unplug the USB Bluetooth adapter while a controller is connected** (turn off your controller first). Provided *"as is"* without warranty ([LICENSE](LICENSE.md)), not affiliated with Microsoft.
+> **Blue360 is in beta.** Known issue: **do not unplug the USB Bluetooth adapter while a controller is connected** (turn off your controller first). Provided *"as is"* without warranty ([LICENSE](../../LICENSE.md)), not affiliated with Microsoft.
 
 ## 3-Step Auto-Install (No `launch.ini` Editing Needed)
 
@@ -43,18 +43,18 @@ Just plug in an affordable USB Bluetooth adapter (like **CSR8510 A10**) and **Bl
 
 | Xbox Guide · Multimedia Blue360 | MP3 Music Player |
 | :---: | :---: |
-| ![Xbox Guide Multimedia Blue360](docs/screenshots/06_guia_multimedia.png) | ![MP3 Music Player](docs/screenshots/08_musica.png) |
+| ![Xbox Guide Multimedia Blue360](../screenshots/06_guia_multimedia.png) | ![MP3 Music Player](../screenshots/08_musica.png) |
 
 <details>
 <summary><strong>📸 View more screenshots (Guide Volume, Folder Browser, Welcome Guide & Manager)</strong></summary>
 
 | Guide Volume | Folder Browser | Welcome Guide |
 | :---: | :---: | :---: |
-| ![Guide Volume](docs/screenshots/07_guia_volumen.png) | ![Folder Browser](docs/screenshots/09_explorador_carpetas.png) | ![Welcome Guide](docs/screenshots/10_bienvenida.png) |
+| ![Guide Volume](../screenshots/07_guia_volumen.png) | ![Folder Browser](../screenshots/09_explorador_carpetas.png) | ![Welcome Guide](../screenshots/10_bienvenida.png) |
 
 | Main Menu | Bluetooth Devices | Wireless Audio |
 | :---: | :---: | :---: |
-| ![Main Menu](docs/screenshots/01_menu.png) | ![Devices](docs/screenshots/02_dispositivos.png) | ![Audio](docs/screenshots/03_audio.png) |
+| ![Main Menu](../screenshots/01_menu.png) | ![Devices](../screenshots/02_dispositivos.png) | ![Audio](../screenshots/03_audio.png) |
 
 </details>
 
@@ -67,4 +67,4 @@ Just plug in an affordable USB Bluetooth adapter (like **CSR8510 A10**) and **Bl
 
 ## Licensing & Credits
 
-See **[LICENSE.md](LICENSE.md)** and **[README.md](README.md#cr%C3%A9ditos-y-licencias)**: Blue360's own code is **MIT**; **BlueKitchen BTstack** (`third_party/btstack/LICENSE`) is free **for non-commercial use only**; **minimp3** is **CC0**.
+See **[LICENSE.md](../../LICENSE.md)** and **[README.md](README.md#cr%C3%A9ditos-y-licencias)**: Blue360's own code is **MIT**; **BlueKitchen BTstack** (`third_party/btstack/LICENSE`) is free **for non-commercial use only**; **minimp3** is **CC0**.
