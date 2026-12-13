@@ -4,7 +4,7 @@
 que el cargador retail acepta, incluidos **plugins** que DashLaunch carga desde `launch.ini`. No usa nada del XDK:
 enlaza las funciones del kernel y de XAM por ordinal.
 
-> **Estado (13 dic 2026):** el port compila en el PC, pero **nada se ha ejecutado aún en una consola**.
+> **Estado (13 dic 2026):** el plugin completo **compila y enlaza** con xsdk en el PC, pero **nada se ha ejecutado aún en una consola**. Guía de prueba: [`PRUEBA_EN_CONSOLA.md`](PRUEBA_EN_CONSOLA.md).
 > El propio xsdk marca su soporte de plugins como "sin verificar hasta el hito 69, paso 4". Por eso el primer paso
 > es el plugin de prueba.
 
@@ -72,5 +72,6 @@ Si la consola no arranca, quita la línea del plugin de `launch.ini` (ver `docs/
 | Todos los símbolos externos están cubiertos por los imports de xsdk + `imports_blue360.txt` + libc/libgcc | ✅ |
 | Los 63 objetos sin coma flotante no contienen instrucciones de coma flotante ni VMX | ✅ |
 | Los ordinales de `imports_blue360.txt` coinciden con los que el código ya usaba con el XDK (486, 401, 656…) | ✅ |
-| Enlace y `.xex` con el toolchain de xsdk | ⏳ en el PC con WSL |
+| Enlace y `.xex` con el toolchain de xsdk (GCC 15) en el PC de RFC12 | ✅ `bt360.xex` 600 KB, imagen 0x91430000-0x91520F30, 2 avisos (trigraphs), 0 símbolos sin resolver; 1081 instrucciones de coma flotante, todas en audio/Guía/MP3 |
+| Plugin de prueba con xsdk | ✅ 16 KB, sin coma flotante |
 | Arranque en consola | ⏳ |
