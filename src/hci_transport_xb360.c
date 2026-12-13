@@ -28,6 +28,18 @@
 #define USB_REQ_SET_CONFIGURATION   0x09u
 
 #define BT_TX_QUEUE_CAP             16u
+
+/*
+ * H1 con mando activo (docs/AUDITORIA.md 3.1, hipotesis K-0008, SIN VALIDAR EN HARDWARE):
+ * si al retirar el adaptador USBD completa cada envio nuevo de forma sincrona con error, reenviar desde el
+ * propio callback de error encadena OnBulkOutComplete -> PumpTxOnCpu2 -> UsbdQueueAsyncTransfer -> ...
+ * a DISPATCH_LEVEL. Con BT360_TX_ERR_DEFER = 1, tras un error no se reenvia en linea: se avisa al hilo de
+ * trabajo y el siguiente envio pasa por la DPC. Poner a 0 para volver al comportamiento de v3.4.0.
+ */
+#ifndef BT360_TX_ERR_DEFER
+#define BT360_TX_ERR_DEFER          1
+#endif
+#define BT_TX_ERR_LOG_MAX           4u /* errores de TX seguidos que se registran; el resto solo se cuentan */
 #define BT_RX_QUEUE_CAP             64u
 #define BT_MAX_PKT_BYTES            688u /* 4 B HCI ACL header + 679 B 2-DH5 ACL payload + margin */
 
@@ -82,6 +94,7 @@ typedef struct _BT_USB_CTX {
     volatile BOOL  bulkOutBusy;
     BYTE           bulkOutAddr;
     USHORT         bulkOutMaxPkt;
+    ULONG          txErrCount;     /* errores seguidos de BULK OUT / EP0 (H1) */
     USB_TRB        bulkOutTrb;
     USB_TRB        bulkOutCloseTrb;
 
@@ -382,12 +395,24 @@ static VOID OnControlComplete(PUSB_TRB Trb, NTSTATUS Status) {
     }
 
     if (!NT_SUCCESS(Status)) {
+#if BT360_TX_ERR_DEFER
+        g_usb.txErrCount++;
+        if (g_usb.txErrCount <= BT_TX_ERR_LOG_MAX) {
+            BtLog_Printf("USB CTRL: Error status=0x%08lX (ready=%d, seguidos=%lu, reenvio diferido)",
+                         (unsigned long)Status, (int)g_usb.ready, (unsigned long)g_usb.txErrCount);
+        }
+        if (g_usb.ready) {
+            InterlockedIncrement(&g_txSentEvents);
+            BtWorker_Wake(); /* sin PumpTxOnCpu2() en linea (H1, ver BT360_TX_ERR_DEFER) */
+        }
+#else
         BtLog_Printf("USB CTRL: Error status=0x%08lX (ready=%d)",
                      (unsigned long)Status, (int)g_usb.ready);
         if (g_usb.ready) {
             InterlockedIncrement(&g_txSentEvents);
             PumpTxOnCpu2();
         }
+#endif
         return;
     }
 
@@ -440,6 +465,7 @@ static VOID OnControlComplete(PUSB_TRB Trb, NTSTATUS Status) {
 
         g_usb.intErrCount    = 0;
         g_usb.bulkInErrCount = 0;
+        g_usb.txErrCount     = 0;
         g_usb.evtAsmLen      = 0;
         g_usb.evtExpectedLen = 0;
         g_usb.aclAsmLen      = 0;
@@ -584,8 +610,29 @@ static VOID OnBulkOutComplete(PUSB_TRB Trb, NTSTATUS Status) {
     g_bulkOutDoneSeq++;
 
     if (!NT_SUCCESS(Status) && Status != STATUS_CANCELLED) {
+#if BT360_TX_ERR_DEFER
+        g_usb.txErrCount++;
+        if (g_usb.txErrCount <= BT_TX_ERR_LOG_MAX) {
+            BtLog_Printf("USB BULK OUT: Error status=0x%08lX (seguidos=%lu, reenvio diferido)",
+                         (unsigned long)Status, (unsigned long)g_usb.txErrCount);
+        }
+        if (!g_usb.removing && g_usb.attached && g_usb.ready) {
+            InterlockedIncrement(&g_txSentEvents); /* BTstack sigue su control de flujo desde el hilo de trabajo */
+            BtWorker_Wake();
+        }
+        return; /* sin PumpTxOnCpu2() en linea: el siguiente envio entra por la DPC */
+#else
         BtLog_Printf("USB BULK OUT: Error status=0x%08lX", (unsigned long)Status);
+#endif
     }
+#if BT360_TX_ERR_DEFER
+    if (NT_SUCCESS(Status) && g_usb.txErrCount != 0u) {
+        if (g_usb.txErrCount > BT_TX_ERR_LOG_MAX) {
+            BtLog_Printf("USB TX: %lu errores seguidos en total antes de recuperarse", (unsigned long)g_usb.txErrCount);
+        }
+        g_usb.txErrCount = 0;
+    }
+#endif
 
     if (!g_usb.removing && g_usb.attached && g_usb.ready) {
         InterlockedIncrement(&g_txSentEvents);
@@ -1359,6 +1406,14 @@ VOID BtUsb_PollPassive(VOID) {
     sentCount = InterlockedExchange(&g_txSentEvents, 0);
     if (sentCount > 0) {
         g_btstackPacketHandler(HCI_EVENT_PACKET, (uint8_t*)pktSentEvent, sizeof(pktSentEvent));
+#if BT360_TX_ERR_DEFER
+        /* Tras un error ya no se reenvia en el callback: si quedan paquetes en cola, la DPC los envia
+         * (lectura sin lock: como mucho se encola una DPC de mas, y PumpTxOnCpu2 vuelve a mirar con lock). */
+        if (g_usb.attached && !g_usb.removing && g_usb.ready &&
+            (g_cmdTxTail != g_cmdTxHead || g_aclTxTail != g_aclTxHead || g_aclMediaTxTail != g_aclMediaTxHead)) {
+            KeInsertQueueDpc(&g_txDpc, NULL, NULL);
+        }
+#endif
     }
 
     /* 3. Passive watchdog: recover genuinely stuck ctrlBusy / bulkOutBusy (ONLY if 0 completions for 1500 ms!) */
