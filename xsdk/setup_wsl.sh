@@ -7,9 +7,12 @@ XSDK_REPO=https://github.com/xenosworks/xsdk
 XSDK_COMMIT=9e6de98f6b5d737bce0fecd2864edae94bdd2637   # version probada al preparar esto (16 nov 2026)
 XSDK_DIR="${XSDK_DIR:-$HOME/xsdk}"
 
+# Como root (WSL recien instalado) no hace falta sudo
+if [ "$(id -u)" = "0" ]; then SUDO=""; else SUDO="sudo"; fi
+
 echo "== Dependencias (apt)"
-sudo apt-get update -qq
-sudo apt-get install -y -qq build-essential git curl xz-utils bzip2 texinfo bison flex patch \
+$SUDO apt-get update -qq
+$SUDO apt-get install -y -qq build-essential git curl xz-utils bzip2 texinfo bison flex patch \
 	libgmp-dev libmpfr-dev libmpc-dev libisl-dev zlib1g-dev python3 cmake ninja-build make
 
 echo "== xsdk en $XSDK_DIR"
