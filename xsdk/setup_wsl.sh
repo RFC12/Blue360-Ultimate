@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 # Prepara WSL Debian para compilar Blue360 Ultimate con xsdk (sin el XDK de Microsoft).
-# Uso, desde la raiz del repo dentro de WSL:  sh xsdk/setup_wsl.sh
+# Uso, desde la raiz del repo dentro de WSL:  bash xsdk/setup_wsl.sh
 # Tarda: dependencias ~2 min, compilador GCC 15 para PowerPC ~20-60 min (solo la primera vez).
 set -eu
 XSDK_REPO=https://github.com/xenosworks/xsdk
@@ -24,7 +24,7 @@ git -C "$XSDK_DIR" checkout -q "$XSDK_COMMIT"
 
 if [ ! -x "$HOME/xsdk-gcc/bin/powerpc-xsdk-elf-gcc" ]; then
 	echo "== Compilando GCC + binutils + newlib para powerpc-xsdk-elf (la primera vez tarda)"
-	( cd "$XSDK_DIR" && sh tools/toolchain/build.sh )
+	( cd "$XSDK_DIR" && bash tools/toolchain/build.sh )
 fi
 "$HOME/xsdk-gcc/bin/powerpc-xsdk-elf-gcc" --version | head -1
 

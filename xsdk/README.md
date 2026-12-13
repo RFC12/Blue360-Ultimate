@@ -26,7 +26,7 @@ enlaza las funciones del kernel y de XAM por ordinal.
 
 ```sh
 # En WSL Debian, dentro del repo (p. ej. cd /mnt/c/Users/<tu usuario>/Documents/GitHub/Blue360-Ultimate)
-sh xsdk/setup_wsl.sh            # solo la primera vez
+bash xsdk/setup_wsl.sh          # solo la primera vez
 make -C xsdk prueba             # -> xsdk/build/blue360_xsdk_prueba.xex
 make -C xsdk blue360            # -> xsdk/build/bt360.xex  (el plugin real, todavía experimental)
 ```
