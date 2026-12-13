@@ -8,6 +8,8 @@
  */
 #include "updater.h"
 #include "update_pubkey.h"
+#include "update_manifest.h"
+#include "blue360_repo.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,8 +20,8 @@
 #pragma warning(pop)
 
 #define GH_HOST       "github.com"
-#define GH_REPO_PATH  "/sebastian09781/Blue360/releases"
-#define REPORT_HOST   "blue360-reports.sebastiancloud.workers.dev"
+#define GH_REPO_PATH  BLUE360_GH_RELEASES /* manager/blue360_repo.h */
+#define REPORT_HOST   BLUE360_REPORT_HOST /* manager/blue360_repo.h (vacio = reportes desactivados) */
 #define MAX_REDIRECTS 4
 #define NET_TIMEOUT   15000
 #define MAX_XEX_SIZE  (16u * 1024u * 1024u)
@@ -35,6 +37,15 @@ static char          g_newVer[16];
 static char          g_notes[512];
 static char          g_err[96];
 static UPD_FILE      g_plugin, g_manager;
+
+/* Manifiesto v2 (update2.txt): notas enriquecidas para la pantalla de novedades */
+#define MAN2_MAX      16384u
+static UPD_MANIFEST  g_man2;
+static BOOL          g_haveMan2  = FALSE;
+static BYTE          g_man2Raw[MAN2_MAX];
+static DWORD         g_man2Len   = 0;
+static volatile LONG g_betaChannel = 0;
+#define WHATSNEW_FILE "Hdd1:\\blue360_whatsnew.txt"   /* copia del manifiesto verificado tras instalar */
 
 static void upd_log(const char* fmt, ...);
 static void set_err(const char* what, int code);
@@ -424,6 +435,79 @@ static BOOL verify_sig(const BYTE* data, DWORD len, const BYTE* sig, DWORD sigLe
     return br_ecdsa_i31_vrfy_raw(&br_ec_p256_m31, hash, 32, &pk, sig, 64) == 1;
 }
 
+/* Copia los datos de un manifiesto v2 verificado al estado que ya usaba la v1 (version, archivos, notas). */
+static BOOL adopt_man2(const UPD_MANIFEST* m) {
+    const UPDM_FILE* fp = UpdM_FindFile(m, "plugin");
+    const UPDM_FILE* fm = UpdM_FindFile(m, "manager");
+    const UPDM_LANG* L  = UpdM_Lang(m, 0);
+    size_t n = 0;
+    int i;
+    if (fp == NULL || fm == NULL || fp->size > MAX_XEX_SIZE || fm->size > MAX_XEX_SIZE) return FALSE;
+    _snprintf_s(g_newVer, sizeof(g_newVer), _TRUNCATE, "%s", m->version);
+    g_plugin.size  = (DWORD)fp->size;  memcpy(g_plugin.sha, fp->sha, 32);
+    g_manager.size = (DWORD)fm->size;  memcpy(g_manager.sha, fm->sha, 32);
+    /* Upd_Notes() sigue sirviendo (Opciones): destacados y novedades en lineas */
+    g_notes[0] = '\0';
+    for (i = 0; i < L->hlCount && n + 2u < sizeof(g_notes); i++) {
+        _snprintf_s(g_notes + n, sizeof(g_notes) - n, _TRUNCATE, "%s%s", n ? "\n" : "", L->hl[i].title);
+        n = strlen(g_notes);
+    }
+    for (i = 0; i < L->itemCount && n + 2u < sizeof(g_notes); i++) {
+        _snprintf_s(g_notes + n, sizeof(g_notes) - n, _TRUNCATE, "%s%s", n ? "\n" : "", L->items[i].text);
+        n = strlen(g_notes);
+    }
+    return TRUE;
+}
+
+/* Descarga y verifica un update2.txt/.sig. TRUE solo si la firma es valida y el formato es correcto. */
+static BOOL fetch_man2(const char* txtPath, const char* sigPath, UPD_MANIFEST* out, BYTE* raw, DWORD* rawLen) {
+    static BYTE sig[256];
+    SINK sm, ss;
+    memset(&sm, 0, sizeof(sm)); sm.buf = raw; sm.cap = MAN2_MAX - 1u;
+    memset(&ss, 0, sizeof(ss)); ss.buf = sig; ss.cap = sizeof(sig);
+    if (!https_get(txtPath, &sm) || !https_get(sigPath, &ss)) return FALSE;
+    if (!verify_sig(raw, sm.len, sig, ss.len)) {
+        upd_log("update2: firma invalida (%s)", txtPath);
+        return FALSE;
+    }
+    raw[sm.len] = '\0';
+    *rawLen = sm.len;
+    if (!UpdM_Parse((const char*)raw, sm.len, out)) {
+        upd_log("update2: formato invalido (%s)", txtPath);
+        return FALSE;
+    }
+    upd_log("update2 OK: v%s canal=%s (%lu bytes)", out->version, out->channel, (unsigned long)sm.len);
+    return TRUE;
+}
+
+/* Canal estable y, si esta activado, beta. Se queda con la version mas nueva que se pueda instalar. */
+static BOOL check_v2(VOID) {
+    static UPD_MANIFEST tmp;
+    static BYTE         tmpRaw[MAN2_MAX];
+    DWORD tmpLen = 0;
+    BOOL  got = FALSE;
+
+    if (fetch_man2(GH_REPO_PATH "/latest/download/update2.txt", GH_REPO_PATH "/latest/download/update2.sig",
+                   &g_man2, g_man2Raw, &g_man2Len)) {
+        got = TRUE;
+    }
+    if (g_betaChannel &&
+        fetch_man2(GH_REPO_PATH "/download/" BLUE360_BETA_TAG "/update2.txt",
+                   GH_REPO_PATH "/download/" BLUE360_BETA_TAG "/update2.sig", &tmp, tmpRaw, &tmpLen) &&
+        (!got || UpdM_CompareVersions(tmp.version, g_man2.version) > 0)) {
+        memcpy(&g_man2, &tmp, sizeof(tmp));
+        memcpy(g_man2Raw, tmpRaw, tmpLen + 1u);
+        g_man2Len = tmpLen;
+        got = TRUE;
+    }
+    if (!got || !adopt_man2(&g_man2)) return FALSE;
+    g_haveMan2 = TRUE;
+    upd_log("Ultima version v%s (v2) -> %s", g_newVer,
+            UpdM_CanUpdateFrom(&g_man2, BLUE360_VERSION) ? "hay actualizacion" : "al dia");
+    InterlockedExchange(&g_state, UpdM_CanUpdateFrom(&g_man2, BLUE360_VERSION) ? UPD_AVAILABLE : UPD_UP_TO_DATE);
+    return TRUE;
+}
+
 static DWORD WINAPI check_thread(LPVOID unused) {
     static BYTE man[4096];
     static BYTE sig[256];
@@ -439,7 +523,10 @@ static DWORD WINAPI check_thread(LPVOID unused) {
     g_notes[0]  = '\0';
 
     g_err[0] = '\0';
+    g_haveMan2 = FALSE;
     upd_log("---- Buscando actualizaciones (instalada v" BLUE360_VERSION ")");
+    /* Primero el manifiesto v2 (notas enriquecidas); si no existe, el v1 de siempre */
+    if (net_start() && check_v2()) return 0;
     if (!net_start() ||
         !https_get(GH_REPO_PATH "/latest/download/update.txt", &sm) ||
         !https_get(GH_REPO_PATH "/latest/download/update.sig", &ss)) {
@@ -575,6 +662,10 @@ static DWORD WINAPI install_thread(LPVOID unused) {
     }
     free(plug);
     free(mgr);
+    if (ok && g_haveMan2 && g_man2Len > 0u) {
+        /* "Lo nuevo en esta version" al siguiente inicio: el manifiesto ya verificado */
+        if (!write_all(WHATSNEW_FILE, g_man2Raw, g_man2Len)) upd_log("No se pudo guardar %s", WHATSNEW_FILE);
+    }
     upd_log("Instalacion %s", ok ? "OK" : "fallida");
     InterlockedExchange(&g_state, ok ? UPD_DONE : UPD_FAILED);
     return 0;
@@ -618,6 +709,11 @@ static BOOL net_busy(VOID) {
 BOOL Upd_StartReport(const char* body, DWORD len) {
     HANDLE t;
     if (net_busy()) return FALSE;
+    if (REPORT_HOST[0] == '\0') { /* sin servidor propio configurado: no se envia nada */
+        set_err("reportes no configurados", 0);
+        InterlockedExchange(&g_repState, REP_FAILED);
+        return TRUE;
+    }
     g_repBody = body;
     g_repLen  = len;
     g_repId[0] = '\0';
@@ -657,3 +753,57 @@ int         Upd_GetProgress(VOID) { return (int)g_progress; }
 const char* Upd_NewVersion(VOID)  { return g_newVer; }
 const char* Upd_Notes(VOID)       { return g_notes; }
 const char* Upd_Error(VOID)       { return g_err; }
+
+/* ------------------------------------------------------------------ */
+/* Manifiesto v2, canal beta, novedades, recuperacion */
+/* ------------------------------------------------------------------ */
+const UPD_MANIFEST* Upd_Manifest(VOID) {
+    UPD_STATE s = (UPD_STATE)g_state;
+    if (!g_haveMan2 || s == UPD_CHECKING || s == UPD_IDLE) return NULL;
+    return &g_man2;
+}
+
+VOID Upd_SetBetaChannel(BOOL on) { InterlockedExchange(&g_betaChannel, on ? 1 : 0); }
+BOOL Upd_GetBetaChannel(VOID)    { return g_betaChannel != 0; }
+
+static BOOL file_exists(const char* path) {
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+/* Una instalacion cortada (apagon entre los dos MoveFile de replace_file) deja el destino sin archivo y
+ * la copia buena en .bak: se restaura. Los .new a medias se borran. Se llama al arrancar el Manager. */
+static int recover_one(const char* target) {
+    char tmp[MAX_PATH], bak[MAX_PATH];
+    int fixed = 0;
+    _snprintf_s(tmp, sizeof(tmp), _TRUNCATE, "%s.new", target);
+    _snprintf_s(bak, sizeof(bak), _TRUNCATE, "%s.bak", target);
+    if (!file_exists(target) && file_exists(bak)) {
+        if (MoveFileA(bak, target)) { upd_log("RECUPERACION: restaurado %s desde .bak", target); fixed = 1; }
+    }
+    if (file_exists(tmp) && DeleteFileA(tmp)) upd_log("RECUPERACION: borrado %s a medias", tmp);
+    return fixed;
+}
+
+int Upd_RecoverInterrupted(VOID) {
+    char plugPath[MAX_PATH];
+    find_plugin_path(plugPath, sizeof(plugPath));
+    return recover_one(plugPath) + recover_one("game:\\default.xex");
+}
+
+/* Novedades de la version recien instalada (una sola vez). Devuelve TRUE y llena *out si
+ * Hdd1:\blue360_whatsnew.txt describe exactamente la version que se esta ejecutando. El archivo se borra. */
+BOOL Upd_TakeInstalledWhatsNew(UPD_MANIFEST* out) {
+    static char buf[MAN2_MAX];
+    HANDLE h = CreateFileA(WHATSNEW_FILE, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    DWORD  got = 0;
+    BOOL   ok;
+    if (h == INVALID_HANDLE_VALUE) return FALSE;
+    ok = ReadFile(h, buf, sizeof(buf) - 1u, &got, NULL);
+    CloseHandle(h);
+    if (!ok || got == 0u) { DeleteFileA(WHATSNEW_FILE); return FALSE; }
+    buf[got] = '\0';
+    ok = UpdM_Parse(buf, got, out) && UpdM_CompareVersions(out->version, BLUE360_VERSION) == 0;
+    /* si la version no coincide (actualizacion que no llego a arrancar), se conserva para la proxima vez */
+    if (ok || UpdM_CompareVersions(out->version, BLUE360_VERSION) < 0) DeleteFileA(WHATSNEW_FILE);
+    return ok;
+}

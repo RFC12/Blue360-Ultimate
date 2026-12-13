@@ -9,6 +9,7 @@
 #include "ui_sfx.h"
 #include "lang.h"
 #include "updater.h"
+#include "ui_whatsnew.h"
 #include "installer.h"
 #include "aurora_assets.h"
 #include "../src/bt360_ipc.h"
@@ -2542,6 +2543,7 @@ static BOOL g_updManual    = FALSE; /* "Buscar actualizaciones" pressed: show th
 
 static BOOL update_modal_active(VOID) {
     UPD_STATE s = Upd_GetState();
+    if (s == UPD_AVAILABLE && Upd_Manifest() != NULL) return FALSE; /* la pantalla de novedades se encarga */
     if (s == UPD_AVAILABLE) return !g_updDismissed;
     if (s == UPD_DOWNLOADING) return TRUE;
     return (s == UPD_DONE || s == UPD_FAILED) && !g_updAcked;
@@ -2589,6 +2591,52 @@ static VOID update_modal_input(const XINPUT_GAMEPAD* cur, const XINPUT_GAMEPAD* 
         g_updAcked = TRUE;
         play_sfx(SFX_CONFIRM);
     }
+}
+
+/* --- Pantalla de novedades (manager/ui_whatsnew.c) --- */
+#define BETA_FLAG_FILE "Hdd1:\\blue360_beta.flag"
+static char g_wnOfferedVer[16]; /* version ya ofrecida en esta sesion */
+
+/* Abre "Novedades" cuando la comprobacion encuentra un manifiesto v2 con una version instalable */
+static VOID whatsnew_tick(VOID) {
+    const UPD_MANIFEST* m;
+    if (Wn_IsOpen() || g_updDismissed || Upd_GetState() != UPD_AVAILABLE) return;
+    m = Upd_Manifest();
+    if (m == NULL || strcmp(g_wnOfferedVer, m->version) == 0) return;
+    _snprintf_s(g_wnOfferedVer, sizeof(g_wnOfferedVer), _TRUNCATE, "%s", m->version);
+    if (!g_updManual && Wn_IsVersionSkipped(m->version)) { g_updDismissed = TRUE; return; }
+    Wn_Open(m, WN_MODE_AVAILABLE, BLUE360_VERSION);
+}
+
+static VOID whatsnew_input(const XINPUT_GAMEPAD* cur, const XINPUT_GAMEPAD* prev) {
+    switch (Wn_Input(cur, prev, GetTickCount())) {
+    case WN_ACT_UPDATE: Upd_StartInstall(); play_sfx(SFX_CONFIRM); break;
+    case WN_ACT_LATER:  g_updDismissed = TRUE; play_sfx(SFX_BACK); break;
+    case WN_ACT_SKIP:   g_updDismissed = TRUE; play_sfx(SFX_BACK); set_toast(L(S_UPD_SKIPPED)); break;
+    case WN_ACT_CLOSE:  play_sfx(SFX_CONFIRM); break;
+    case WN_ACT_MOVE:   play_sfx(SFX_FOCUS); break;
+    default: break;
+    }
+}
+
+/* Al arrancar: reparar una instalacion cortada, canal beta y "Lo nuevo en esta version" (una vez) */
+static VOID whatsnew_startup(VOID) {
+    static UPD_MANIFEST installed;
+    if (Upd_RecoverInterrupted() > 0) set_toast(L(S_UPD_RECOVERED));
+    Upd_SetBetaChannel(GetFileAttributesA(BETA_FLAG_FILE) != INVALID_FILE_ATTRIBUTES);
+    if (Upd_TakeInstalledWhatsNew(&installed)) Wn_Open(&installed, WN_MODE_INSTALLED, BLUE360_VERSION);
+}
+
+static VOID beta_channel_toggle(VOID) {
+    BOOL on = !Upd_GetBetaChannel();
+    if (on) {
+        HANDLE h = CreateFileA(BETA_FLAG_FILE, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    } else {
+        DeleteFileA(BETA_FLAG_FILE);
+    }
+    Upd_SetBetaChannel(on);
+    set_toast(L(on ? S_UPD_BETA_ON : S_UPD_BETA_OFF));
 }
 
 /* Copies src into dst breaking lines at spaces so none is wider than maxW; returns the line count. */
@@ -3434,9 +3482,13 @@ static BOOL handle_input(const XINPUT_GAMEPAD* gp, const XINPUT_GAMEPAD* prev) {
         } else if (cur == OI_GUIDE_MENU && change) {
             guide_menu_set(guide_menu_enabled() ? FALSE : TRUE);
             play_sfx(SFX_CONFIRM);
+        } else if (cur == OI_UPD && (nav & (XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT))) {
+            beta_channel_toggle(); /* izquierda/derecha: canal estable <-> beta */
+            play_sfx(SFX_CONFIRM);
         } else if (cur == OI_UPD && (pressed & XINPUT_GAMEPAD_A)) {
             g_updManual    = TRUE;
             g_updDismissed = FALSE; /* a manual check always shows the update dialog */
+            g_wnOfferedVer[0] = '\0';
             Upd_StartCheck();
             play_sfx(SFX_CONFIRM);
         } else if (cur == OI_LOG && (pressed & XINPUT_GAMEPAD_A)) {
@@ -3745,6 +3797,7 @@ void __cdecl main(void) {
     }
     poll_ipc_data();
     reload_edit_profile();
+    whatsnew_startup();
     Upd_StartCheck();
 
     while (running) {
@@ -3830,10 +3883,12 @@ void __cdecl main(void) {
         else if (g_pc != PC_NONE) padcap_input(&curGp, &prevGp);
         else if (g_wiz != WIZ_NONE) wizard_input(&curGp, &prevGp);
         else if (g_instUi != INSTUI_NONE) install_modal_input(&curGp, &prevGp);
+        else if (Wn_IsOpen()) whatsnew_input(&curGp, &prevGp);
         else if (update_modal_active()) update_modal_input(&curGp, &prevGp);
         else running = handle_input(&curGp, &prevGp);
         prevGp = curGp;
         g_frameNum++;
+        whatsnew_tick();
 
         if (g_logCopy >= 2) { /* background USB copy finished */
             BOOL ok = (g_logCopy == 2);
@@ -3859,6 +3914,7 @@ void __cdecl main(void) {
         if (g_repUi != 0) draw_report_modal();
         else if (g_pc != PC_NONE) draw_padcap_modal();
         else if (g_instUi != INSTUI_NONE) draw_install_modal();
+        else if (g_wiz == WIZ_NONE && Wn_IsOpen()) Wn_Draw(g_lang, GetTickCount()); /* novedades */
         else if (g_wiz == WIZ_NONE && update_modal_active()) draw_update_modal(); /* waits for the guide */
         if (g_logCopy == 1) draw_log_copy_overlay();
         Ui_EndFrame();

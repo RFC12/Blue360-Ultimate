@@ -2,6 +2,7 @@
 #define BLUE360_UPDATER_H
 
 #include <xtl.h>
+#include "update_manifest.h"
 
 /* Installed version. tools/sign_release.py refuses to publish a version that is not greater. */
 #define BLUE360_VERSION "3.4.0"
@@ -31,5 +32,12 @@ BOOL        Upd_StartReport(const char* body, DWORD len); /* FALSE if an update 
 REP_STATE   Upd_ReportState(VOID);
 VOID        Upd_ReportReset(VOID);     /* back to REP_IDLE after the result was shown */
 const char* Upd_ReportId(VOID);        /* server id when REP_SENT; Upd_Error() when REP_FAILED */
+
+/* Manifiesto v2 y pantalla de novedades */
+const UPD_MANIFEST* Upd_Manifest(VOID);       /* v2 verificado de la ultima comprobacion, o NULL (solo v1) */
+VOID        Upd_SetBetaChannel(BOOL on);      /* tambien mira el Release rodante "canal-beta" */
+BOOL        Upd_GetBetaChannel(VOID);
+int         Upd_RecoverInterrupted(VOID);     /* repara una instalacion cortada; devuelve archivos restaurados */
+BOOL        Upd_TakeInstalledWhatsNew(UPD_MANIFEST* out); /* novedades de la version recien instalada (una vez) */
 
 #endif /* BLUE360_UPDATER_H */

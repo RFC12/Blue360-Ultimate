@@ -295,6 +295,10 @@
     X(S_UPD_LATEST,       "Ya tienes la última versión.", "You have the latest version.", "Você já tem a versão mais recente.") \
     X(S_UPD_NOCONN,       "No se pudo conectar con GitHub:", "Could not reach GitHub:", "Não foi possível conectar ao GitHub:") \
     X(S_UPD_OK,          "Aceptar", "OK", "OK") \
+    X(S_UPD_SKIPPED,      "No volveremos a avisarte de esta versión.", "We won't remind you about this version again.", "Não avisaremos mais sobre esta versão.") \
+    X(S_UPD_RECOVERED,    "Se reparó una actualización interrumpida.", "An interrupted update was repaired.", "Uma atualização interrompida foi reparada.") \
+    X(S_UPD_BETA_ON,      "Canal beta activado: recibirás versiones de prueba.", "Beta channel on: you will get test versions.", "Canal beta ativado: você receberá versões de teste.") \
+    X(S_UPD_BETA_OFF,     "Canal estable: solo versiones estables.", "Stable channel: stable versions only.", "Canal estável: apenas versões estáveis.") \
     X(S_RESTART_NOW,     "Reiniciar ahora", "Restart now", "Reiniciar agora") \
     X(S_INST_TITLE,      "Blue360 todavía no está instalado", "Blue360 is not installed yet", "O Blue360 ainda não está instalado") \
     X(S_INST_BODY,       "Puedo copiar el plugin al disco duro y agregarlo\na launch.ini por ti. Tu launch.ini actual se\nguarda como launch.ini.bak.", "I can copy the plugin to the hard drive and add\nit to launch.ini for you. Your current launch.ini\nis saved as launch.ini.bak.", "Posso copiar o plugin para o disco rígido e\nadicioná-lo ao launch.ini. Seu launch.ini atual\nfica salvo como launch.ini.bak.") \
